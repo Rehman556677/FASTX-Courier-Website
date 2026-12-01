@@ -14,24 +14,35 @@ import { auth, db } from './firebase'
 
 const ADMIN_UID = 'GBoSiw4yu8Ocz0inb9ESJllhpsI2'
 
+const initialForm = {
+  name: '',
+  phone: '',
+  email: '',
+  password: '',
+  address: '',
+  cnic: '',
+  storeName: '',
+  storeAddress: '',
+  storeCity: '',
+  ntn: '',
+  strn: '',
+  bankName: '',
+  accountTitle: '',
+  accountNumber: '',
+  iban: ''
+}
+
 export default function Auth({ onClose }) {
   const [mode, setMode] = useState('login')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
-  const [form, setForm] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    password: '',
-    address: '',
-    storeName: '',
-    storeCity: '',
-    storeAddress: '',
-    ntn: ''
-  })
+  const [form, setForm] = useState(initialForm)
 
   const update = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value
+    })
   }
 
   const submit = async (e) => {
@@ -53,10 +64,16 @@ export default function Auth({ onClose }) {
           phone: form.phone.trim(),
           email: result.user.email,
           address: form.address.trim(),
+          cnic: form.cnic.trim(),
           storeName: form.storeName.trim(),
-          storeCity: form.storeCity.trim(),
           storeAddress: form.storeAddress.trim(),
+          storeCity: form.storeCity.trim(),
           ntn: form.ntn.trim(),
+          strn: form.strn.trim(),
+          bankName: form.bankName.trim(),
+          accountTitle: form.accountTitle.trim(),
+          accountNumber: form.accountNumber.trim(),
+          iban: form.iban.trim(),
           status: 'pending',
           createdAt: serverTimestamp()
         })
@@ -72,29 +89,48 @@ export default function Auth({ onClose }) {
         )
 
         if (result.user.uid === ADMIN_UID) {
-          setMessage('Admin login successful. Admin dashboard integration is the next development stage.')
+          setMessage(
+            'Admin login successful. Admin dashboard integration is the next development stage.'
+          )
         } else {
           const profile = await getDoc(
             doc(db, 'customers', result.user.uid)
           )
 
           if (!profile.exists()) {
-            setMessage('Customer profile not found. Please contact FASTX support.')
+            setMessage(
+              'Customer profile not found. Please contact FASTX support.'
+            )
           } else {
             const status = profile.data().status
 
             if (status === 'approved') {
-              setMessage('Login successful! Your customer account is approved.')
+              setMessage(
+                'Login successful! Your customer account is approved.'
+              )
             } else if (status === 'rejected') {
-              setMessage('Your registration was rejected. Please contact FASTX administration.')
+              setMessage(
+                'Your registration was rejected. Please contact FASTX administration.'
+              )
             } else {
-              setMessage('Your account is pending admin approval. You can access customer services after approval.')
+              setMessage(
+                'Your account is pending admin approval. Customer services will be available after approval.'
+              )
             }
           }
         }
       }
     } catch (error) {
-      setMessage(error.message)
+      console.error('FASTX authentication error:', error)
+      setMessage(
+        error.code === 'permission-denied'
+          ? 'Registration blocked by Firestore security rules. Please contact FASTX support.'
+          : error.code === 'auth/email-already-in-use'
+          ? 'This email is already registered. Please log in.'
+          : error.code === 'auth/invalid-credential'
+          ? 'Incorrect email or password.'
+          : error.message
+      )
     } finally {
       setLoading(false)
     }
@@ -110,24 +146,56 @@ export default function Auth({ onClose }) {
     fontSize: '15px'
   }
 
+  const field = (name, placeholder, required = true) => (
+    <input
+      key={name}
+      style={inputStyle}
+      name={name}
+      placeholder={placeholder}
+      value={form[name]}
+      onChange={update}
+      required={required}
+    />
+  )
+
   return (
     <div className="auth-overlay">
       <div className="auth-box">
-        <button className="auth-close" onClick={onClose}>✕</button>
+        <button
+          className="auth-close"
+          type="button"
+          onClick={onClose}
+        >
+          ✕
+        </button>
 
         <h2>FAST<span>X</span> COURIER</h2>
-        <h3>{mode === 'login' ? 'Customer Login' : 'Customer Registration'}</h3>
+
+        <h3>
+          {mode === 'login'
+            ? 'Customer Login'
+            : 'Customer Registration'}
+        </h3>
 
         <form onSubmit={submit}>
           {mode === 'register' && (
             <>
-              <input style={inputStyle} name="name" placeholder="Full Name" value={form.name} onChange={update} required />
-              <input style={inputStyle} name="phone" placeholder="Mobile Number" value={form.phone} onChange={update} required />
-              <input style={inputStyle} name="address" placeholder="Current Address" value={form.address} onChange={update} required />
-              <input style={inputStyle} name="storeName" placeholder="Store Name" value={form.storeName} onChange={update} required />
-              <input style={inputStyle} name="storeCity" placeholder="Store City" value={form.storeCity} onChange={update} required />
-              <input style={inputStyle} name="storeAddress" placeholder="Store Address" value={form.storeAddress} onChange={update} required />
-              <input style={inputStyle} name="ntn" placeholder="NTN / STRN (if available)" value={form.ntn} onChange={update} />
+              {field('name', 'Full Name')}
+              {field('phone', 'Mobile Number')}
+              {field('address', 'Current Address')}
+              {field('cnic', 'CNIC Number')}
+              {field('storeName', 'Store Name')}
+              {field('storeAddress', 'Store Address')}
+              {field('storeCity', 'Store City')}
+              {field('ntn', 'NTN (if available)', false)}
+              {field('strn', 'STRN (if available)', false)}
+
+              <h4>Bank Account Details</h4>
+
+              {field('bankName', 'Bank Name')}
+              {field('accountTitle', 'Account Title')}
+              {field('accountNumber', 'Account Number')}
+              {field('iban', 'IBAN')}
             </>
           )}
 
@@ -152,17 +220,28 @@ export default function Auth({ onClose }) {
             required
           />
 
-          <button className="primary-btn" type="submit" disabled={loading}>
-            {loading ? 'PLEASE WAIT...' : mode === 'login' ? 'LOGIN' : 'SUBMIT REGISTRATION'}
+          <button
+            className="primary-btn"
+            type="submit"
+            disabled={loading}
+          >
+            {loading
+              ? 'PLEASE WAIT...'
+              : mode === 'login'
+              ? 'LOGIN'
+              : 'SUBMIT REGISTRATION'}
           </button>
         </form>
 
-        {message && <p className="auth-message">{message}</p>}
+        {message && (
+          <p className="auth-message">{message}</p>
+        )}
 
         <p>
           {mode === 'login'
             ? "Don't have an account? "
             : 'Already registered? '}
+
           <button
             type="button"
             className="auth-switch"
