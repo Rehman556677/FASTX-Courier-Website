@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react'
+import Auth from './Auth'
 
 const BLUE = '#123B75'
 const SILVER = '#C0C7D1'
@@ -7,6 +8,7 @@ const SILVER = '#C0C7D1'
 export default function App() {
   const [tracking, setTracking] = useState('')
   const [menu, setMenu] = useState(false)
+  const [authOpen, setAuthOpen] = useState(false)
 
   const services = [
     ['01', 'Express Delivery', 'Fast and reliable parcel delivery solutions.'],
@@ -40,8 +42,13 @@ export default function App() {
           <a href="#services" onClick={() => setMenu(false)}>Services</a>
           <a href="#tracking" onClick={() => setMenu(false)}>Tracking</a>
           <a href="#contact" onClick={() => setMenu(false)}>Contact</a>
-          <a href="#login" className="login-link"
-            onClick={() => setMenu(false)}>Customer Login</a>
+          <button className="login-link"
+            onClick={() => {
+              setMenu(false)
+              setAuthOpen(true)
+            }}>
+            Customer Login
+          </button>
         </nav>
       </header>
 
@@ -117,7 +124,7 @@ export default function App() {
             onSubmit={(e) => {
               e.preventDefault()
               if (tracking.trim()) {
-                alert('Tracking service will be available after Firebase and courier tracking integration.')
+                alert('Live tracking will be connected after the tracking system and courier integrations are configured.')
               }
             }}>
             <input
@@ -174,7 +181,10 @@ export default function App() {
             A professional platform for shipment bookings,
             courier management, customer services and COD operations.
           </p>
-          <a href="#login" className="primary-btn">CUSTOMER PORTAL →</a>
+          <button className="primary-btn"
+            onClick={() => setAuthOpen(true)}>
+            CUSTOMER PORTAL →
+          </button>
         </section>
 
         <section id="login" className="portal-section">
@@ -186,11 +196,12 @@ export default function App() {
               tracking, COD records and account management.
             </p>
           </div>
+
           <div className="portal-buttons">
-            <button onClick={() => alert('Customer login will be connected to Firebase in a later stage.')}>
+            <button onClick={() => setAuthOpen(true)}>
               CUSTOMER LOGIN
             </button>
-            <button onClick={() => alert('Customer registration will be connected to Firebase in a later stage.')}>
+            <button onClick={() => setAuthOpen(true)}>
               REGISTER NOW
             </button>
           </div>
@@ -230,6 +241,10 @@ export default function App() {
           © 2026 FASTX COURIER. ALL RIGHTS RESERVED.
         </div>
       </footer>
+
+      {authOpen && (
+        <Auth onClose={() => setAuthOpen(false)} />
+      )}
 
     </div>
   )
