@@ -1,0 +1,55 @@
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f5f7fa;
+  color: #17243a;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+a {
+  transition: opacity 0.2s ease;
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+section {
+  scroll-margin-top: 20px;
+}
+
+::selection {
+  background: #123B75;
+  color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 18px 5% !important;
+  }
+
+  header nav {
+    gap: 12px !important;
+  }
+
+  header nav a {
+    font-size: 13px;
+  }
+
+  section {
+    padding-left: 5% !important;
+    padding-right: 5% !important;
+  }
+}
