@@ -848,4 +848,130 @@ button {
   .footer-brand {
     grid-column: auto;
   }
+   
+/* FASTX CUSTOMER AUTH POPUP */
+
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(3, 16, 35, 0.78);
+  overflow-y: auto;
+}
+
+.auth-box {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 28px 22px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: #26364B;
+  box-shadow: 0 24px 70px rgba(0,0,0,.3);
+}
+
+.auth-box h2 {
+  color: #123B75;
+  font-size: 25px;
+}
+
+.auth-box h2 span {
+  color: #8A98AA;
+}
+
+.auth-box h3 {
+  margin: 10px 0 20px;
+  color: #071D3D;
+}
+
+.auth-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #EEF2F7;
+  color: #071D3D;
+  font-size: 20px;
+}
+
+.auth-box form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-box form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  margin: 0;
+  border: 1px solid #C9D2DE;
+  border-radius: 7px;
+  background: white;
+  color: #26364B;
+  font-size: 15px;
+}
+
+.auth-box form input:focus {
+  outline: 2px solid #C0C7D1;
+  border-color: #123B75;
+}
+
+.auth-box h4 {
+  margin: 15px 0 4px;
+  color: #123B75;
+}
+
+.auth-box .primary-btn {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 7px;
+  background: #123B75;
+  color: white;
+}
+
+.auth-box .primary-btn:disabled {
+  opacity: .65;
+}
+
+.auth-box > p {
+  margin-top: 18px;
+  line-height: 1.6;
+}
+
+.auth-switch {
+  border: 0;
+  background: transparent;
+  color: #123B75;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.auth-message {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 7px;
+  background: #F0F5FB;
+  color: #071D3D;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .auth-box {
+    padding: 24px 17px;
+  }
+}
+
 }
