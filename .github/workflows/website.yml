@@ -1,5 +1,5 @@
 
-name: FASTX Website Build
+name: FASTX Website Build and Deploy
 
 on:
   push:
@@ -7,9 +7,17 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   build:
-    name: Build FASTX Website
     runs-on: ubuntu-latest
 
     steps:
@@ -27,8 +35,19 @@ jobs:
       - name: Build Website
         run: npm run build
 
-      - name: Upload Website Build
-        uses: actions/upload-artifact@v4
+      - name: Upload Website Files
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: FASTX-Courier-Website
           path: dist/
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
